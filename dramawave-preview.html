@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+<title>DramaWave – Home</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+html,body{background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;height:100%}
+:root{
+  --pink:#FF2D78;
+  --pink-dim:rgba(255,45,120,.2);
+  --gold:#FFD060;
+  --surface:#0D0D0D;
+  --card:#141414;
+  --border:#1F1F1F;
+  --t1:#fff;
+  --t2:#aaa;
+  --t3:#555;
+}
+/* scrollbar hide */
+.sb{scrollbar-width:none;-ms-overflow-style:none}
+.sb::-webkit-scrollbar{display:none}
+
+/* ── layout shell ── */
+#app{
+  max-width:430px;margin:0 auto;
+  height:100svh;display:flex;flex-direction:column;
+  background:#000;position:relative;overflow:hidden;
+}
+#feed{flex:1;overflow-y:auto;padding-top:2.4rem}
+#feed.sb{scrollbar-width:none}
+
+/* ── status bar ── */
+#statusbar{
+  position:absolute;top:0;left:0;right:0;z-index:50;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 18px 4px;pointer-events:none;
+}
+.sb-time{font-size:13px;font-weight:700;letter-spacing:-.3px}
+.sb-right{display:flex;align-items:center;gap:8px;font-size:11px}
+.signal{display:flex;align-items:flex-end;gap:2px}
+.signal span{display:block;width:3px;background:#fff;border-radius:1px}
+.wifi svg,.batt{display:flex;align-items:center}
+.batt-wrap{display:flex;align-items:center;gap:3px}
+.batt-body{width:22px;height:11px;border:1.5px solid rgba(255,255,255,.7);border-radius:2px;position:relative}
+.batt-fill{position:absolute;inset:1.5px 3px 1.5px 1.5px;background:#fff;border-radius:1px}
+.batt-tip{width:2px;height:5px;background:rgba(255,255,255,.5);border-radius:0 1px 1px 0;position:absolute;right:-4px;top:50%;transform:translateY(-50%)}
+
+/* ── search bar ── */
+#search{
+  display:flex;align-items:center;gap:8px;
+  margin:6px 14px;padding:10px 14px;
+  background:var(--surface);border:1px solid var(--border);border-radius:9999px;
+}
+#search svg{flex-shrink:0;opacity:.45}
+#search span{color:var(--t3);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ── category tabs ── */
+#cattabs{
+  display:flex;gap:0;padding:0 14px;
+  border-bottom:1px solid var(--border);
+  overflow-x:auto;
+}
+#cattabs.sb{scrollbar-width:none}
+.ctab{
+  flex-shrink:0;padding:10px 12px 10px;
+  font-size:11px;font-weight:800;letter-spacing:.1em;
+  color:var(--t3);background:none;border:none;cursor:pointer;
+  position:relative;transition:color .2s;
+}
+.ctab.active{color:#fff}
+.ctab.active::after{
+  content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+  width:70%;height:2px;background:var(--pink);border-radius:2px;
+}
+
+/* ── hero carousel ── */
+#hero-track{
+  display:flex;overflow-x:auto;
+  scroll-snap-type:x mandatory;
+}
+.hero-slide{
+  flex-shrink:0;width:100%;
+  height:clamp(200px,52vw,320px);
+  position:relative;overflow:hidden;
+  scroll-snap-align:start;
+}
+.hs-bg{position:absolute;inset:0}
+.hs-fg{
+  position:absolute;inset:0;
+  background:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.15) 40%,rgba(0,0,0,.88) 82%,#000 100%);
+}
+.hs-content{
+  position:absolute;bottom:0;left:0;right:0;
+  padding:0 14px 12px;display:flex;flex-direction:column;gap:6px;
+}
+.hs-badge{
+  display:inline-flex;padding:2px 7px;border-radius:3px;
+  font-size:9px;font-weight:900;letter-spacing:.12em;color:#fff;width:fit-content;
+}
+.hs-title{font-size:19px;font-weight:900;line-height:1.2;max-width:80%;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+.hs-tags{display:flex;flex-wrap:wrap;gap:5px}
+.hs-tag{
+  font-size:10px;color:rgba(255,255,255,.75);
+  border:1px solid rgba(255,255,255,.35);padding:1px 6px;border-radius:2px;
+}
+.hs-btns{display:flex;gap:8px;margin-top:2px}
+.btn-play{
+  display:flex;align-items:center;gap:6px;
+  background:var(--pink);color:#fff;font-size:12px;font-weight:700;
+  padding:7px 18px;border-radius:9999px;border:none;cursor:pointer;
+  transition:opacity .15s;
+}
+.btn-play:active{opacity:.75}
+.btn-add{
+  display:flex;align-items:center;gap:5px;
+  background:rgba(0,0,0,.4);color:#fff;font-size:12px;font-weight:600;
+  padding:7px 14px;border-radius:9999px;border:1px solid rgba(255,255,255,.35);cursor:pointer;
+  transition:opacity .15s;
+}
+.btn-add:active{opacity:.75}
+
+/* dots */
+#hero-dots{display:flex;justify-content:center;align-items:center;gap:5px;padding:10px 0 4px}
+.dot{
+  height:5px;border-radius:9999px;background:rgba(255,255,255,.25);
+  transition:all .25s;cursor:pointer;border:none;
+}
+.dot.active{width:14px;background:var(--pink)}
+.dot:not(.active){width:5px}
+
+/* ── section row ── */
+.section{margin-top:20px}
+.sec-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 14px;margin-bottom:10px;
+}
+.sec-title{font-size:15px;font-weight:700}
+.sec-more{
+  display:flex;align-items:center;gap:2px;
+  color:var(--t2);font-size:11px;background:none;border:none;cursor:pointer;
+}
+.cards-track{
+  display:flex;gap:10px;
+  overflow-x:auto;padding:0 14px 2px;
+}
+.card{flex-shrink:0;width:106px}
+.card-date{font-size:10px;color:var(--t2);text-align:center;margin-bottom:5px}
+.card-poster{
+  position:relative;border-radius:8px;overflow:hidden;aspect-ratio:2/3;
+}
+.card-poster-bg{position:absolute;inset:0}
+.card-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to bottom,transparent 50%,rgba(0,0,0,.85) 100%);
+}
+.card-lock{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.4);
+}
+.lock-circle{
+  width:36px;height:36px;border-radius:50%;
+  background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.2);
+  display:flex;align-items:center;justify-content:center;
+}
+.vip-badge{
+  position:absolute;top:5px;right:5px;
+  background:var(--gold);color:#000;font-size:8px;font-weight:900;
+  padding:2px 5px;border-radius:3px;
+}
+.card-views{
+  position:absolute;bottom:5px;left:6px;
+  display:flex;align-items:center;gap:2px;
+  color:rgba(255,255,255,.75);font-size:9px;
+}
+.card-title{font-size:10px;color:#fff;margin-top:5px;line-height:1.3;padding:0 1px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* ── continue watching ── */
+#continue{
+  margin:20px 14px 0;border-radius:12px;overflow:hidden;
+  border:1px solid var(--border);background:var(--surface);
+}
+.cw-inner{display:flex;align-items:center;gap:10px;padding:10px}
+.cw-thumb{
+  flex-shrink:0;width:60px;height:38px;border-radius:6px;overflow:hidden;
+  position:relative;
+  background:linear-gradient(135deg,#4a1472,#831843);
+}
+.cw-play-btn{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+}
+.cw-play-circle{
+  width:22px;height:22px;border-radius:50%;
+  background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.3);
+  display:flex;align-items:center;justify-content:center;
+}
+.cw-info{flex:1;min-width:0}
+.cw-name{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cw-sub{font-size:10px;color:var(--t2);margin-top:2px}
+.cw-prog{height:2px;background:var(--border);border-radius:9999px;overflow:hidden;margin-top:6px}
+.cw-prog-fill{height:100%;background:var(--pink);border-radius:9999px}
+.cw-btn{
+  flex-shrink:0;display:flex;align-items:center;gap:4px;
+  background:var(--pink);color:#fff;font-size:10px;font-weight:700;
+  padding:6px 12px;border-radius:9999px;border:none;cursor:pointer;
+}
+
+/* ── tab bar ── */
+#tabbar{
+  display:flex;align-items:flex-start;justify-content:space-around;
+  padding:8px 6px 22px;border-top:1px solid var(--border);background:#000;
+  position:sticky;bottom:0;z-index:50;
+}
+.tabitem{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
+  background:none;border:none;cursor:pointer;position:relative;
+  padding-top:8px;
+}
+.tabitem::before{
+  content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:0;height:2px;background:var(--pink);border-radius:2px;transition:width .2s;
+}
+.tabitem.active::before{width:22px}
+.tabitem svg{transition:color .2s}
+.tabitem.active svg{color:var(--pink)}
+.tabitem:not(.active) svg{color:var(--t3)}
+.tabitem span{font-size:9px;font-weight:500;transition:color .2s}
+.tabitem.active span{color:var(--pink)}
+.tabitem:not(.active) span{color:var(--t3)}
+.tab-badge{
+  position:absolute;top:6px;right:calc(50% - 16px);
+  width:5px;height:5px;background:var(--gold);border-radius:50%;
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- Status bar -->
+  <div id="statusbar">
+    <span class="sb-time">09:01</span>
+    <div class="sb-right">
+      <div class="signal">
+        <span style="height:4px;opacity:.5"></span>
+        <span style="height:7px;opacity:.75"></span>
+        <span style="height:10px"></span>
+      </div>
+      <svg class="wifi" width="16" height="12" viewBox="0 0 24 18" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round">
+        <path d="M1 5.5a17 17 0 0122 0M4.5 9.5a11 11 0 0115 0M8.5 13.5a6 6 0 017 0"/>
+        <circle cx="12" cy="17" r="1.2" fill="#fff"/>
+      </svg>
+      <div class="batt-wrap">
+        <span style="font-size:11px">88%</span>
+        <div class="batt-body">
+          <div class="batt-fill"></div>
+          <div class="batt-tip"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feed -->
+  <div id="feed" class="sb">
+
+    <!-- Search -->
+    <div id="search">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round">
+        <circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <span>Open Your Eyes, My Billiona…</span>
+    </div>
+
+    <!-- Category tabs -->
+    <div id="cattabs" class="sb"></div>
+
+    <!-- Hero carousel -->
+    <div id="hero-track" class="sb"></div>
+    <div id="hero-dots"></div>
+
+    <!-- Section: All-Too-Late -->
+    <div class="section">
+      <div class="sec-head">
+        <span class="sec-title">All-Too-Late</span>
+        <button class="sec-more">More <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></button>
+      </div>
+      <div id="row-allToolate" class="cards-track sb"></div>
+    </div>
+
+    <!-- Section: Original -->
+    <div class="section">
+      <div class="sec-head">
+        <span class="sec-title">Original</span>
+        <button class="sec-more">More <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></button>
+      </div>
+      <div id="row-original" class="cards-track sb"></div>
+    </div>
+
+    <!-- Section: Coming Soon -->
+    <div class="section">
+      <div class="sec-head">
+        <span class="sec-title">Coming Soon</span>
+      </div>
+      <div id="row-coming" class="cards-track sb"></div>
+    </div>
+
+    <!-- Continue watching -->
+    <div id="continue">
+      <div class="cw-inner">
+        <div class="cw-thumb">
+          <div class="cw-play-btn">
+            <div class="cw-play-circle">
+              <svg width="9" height="9" viewBox="0 0 12 12" fill="#fff"><path d="M3 2l8 4-8 4V2z"/></svg>
+            </div>
+          </div>
+        </div>
+        <div class="cw-info">
+          <div class="cw-name">Move Aside! I'm the Final Boss</div>
+          <div class="cw-sub">Ep 1 · Continue watching</div>
+          <div class="cw-prog"><div class="cw-prog-fill" style="width:35%"></div></div>
+        </div>
+        <button class="cw-btn">
+          <svg width="8" height="8" viewBox="0 0 12 12" fill="#fff"><path d="M3 2l8 4-8 4V2z"/></svg>
+          Resume
+        </button>
+      </div>
+    </div>
+
+    <div style="height:20px"></div>
+  </div><!-- /feed -->
+
+  <!-- Tab bar -->
+  <nav id="tabbar"></nav>
+
+</div><!-- /app -->
+
+<script>
+/* ── Data ── */
+const TABS = ['POPULAR','ORIGINAL','ASIAN','MOVIE']
+
+const HERO = [
+  {title:"Move Aside! I'm the Final Boss", badge:'R EXCLUSIVE', badgeColor:'#9333EA', tags:['Flash Marriage','Hidden Identity'], bg:'linear-gradient(160deg,#3b0764 0%,#831843 60%,#000 100%)'},
+  {title:"Open Your Eyes, My Billionaire",  badge:'TOP 1',      badgeColor:'#2563EB', tags:['Romance','CEO'],               bg:'linear-gradient(160deg,#1e3a8a 0%,#312e81 60%,#000 100%)'},
+  {title:"The Hidden Princess",             badge:'NEW',        badgeColor:'#be123c', tags:['Historical','Revenge'],         bg:'linear-gradient(160deg,#7f1d1d 0%,#9f1239 60%,#000 100%)'},
+  {title:"My Sweet Bodyguard",              badge:'HOT',        badgeColor:'#b45309', tags:['Action','Romance'],             bg:'linear-gradient(160deg,#78350f 0%,#92400e 60%,#000 100%)'},
+  {title:"Love in Shanghai 1943",           badge:'ORIGINAL',   badgeColor:'#0f766e', tags:['Period','War Romance'],         bg:'linear-gradient(160deg,#134e4a 0%,#164e63 60%,#000 100%)'},
+]
+
+const ALL_TOO_LATE = [
+  {title:'Kiss Me',      views:'88M', bg:'linear-gradient(160deg,#831843,#4a1d96)', locked:false},
+  {title:"Mommy's Boy",  views:'64M', bg:'linear-gradient(160deg,#1e40af,#312e81)', locked:false},
+  {title:'Take Me Home', views:'9M',  bg:'linear-gradient(160deg,#065f46,#0f766e)', locked:false},
+  {title:'Sweet Lies',   views:'31M', bg:'linear-gradient(160deg,#92400e,#7f1d1d)', locked:true},
+  {title:'Last Dance',   views:'17M', bg:'linear-gradient(160deg,#4c1d95,#831843)', locked:true},
+]
+
+const ORIGINALS = [
+  {title:'Blood Throne',   bg:'linear-gradient(160deg,#7f1d1d,#000)',   locked:false},
+  {title:'Glass Heart',    bg:'linear-gradient(160deg,#164e63,#1e3a8a)', locked:false},
+  {title:'Storm Protocol', bg:'linear-gradient(160deg,#1f2937,#111827)', locked:true},
+  {title:'Jade Empire',    bg:'linear-gradient(160deg,#064e3b,#134e4a)', locked:false},
+  {title:'Night Caller',   bg:'linear-gradient(160deg,#3b0764,#000)',    locked:true},
+]
+
+const COMING = [
+  {date:'Apr 19', title:'Forbidden Love',   bg:'linear-gradient(160deg,#881337,#000)'},
+  {date:'Apr 20', title:'Dragon & Phoenix', bg:'linear-gradient(160deg,#78350f,#7c2d12)'},
+  {date:'Apr 23', title:'Second Chance',    bg:'linear-gradient(160deg,#312e81,#4a1d96)'},
+]
+
+const NAV = [
+  {key:'home',    label:'Home',
+   icon:'<path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" fill="currentColor"/>'},
+  {key:'foryou',  label:'For You',
+   icon:'<rect x="2" y="7" width="20" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 2l-4 5-4-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'},
+  {key:'mylist',  label:'MyList',
+   icon:'<line x1="8" y1="6" x2="21" y2="6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="8" y1="12" x2="21" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="8" y1="18" x2="21" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="3" cy="6" r="1.5" fill="currentColor"/><circle cx="3" cy="12" r="1.5" fill="currentColor"/><circle cx="3" cy="18" r="1.5" fill="currentColor"/>'},
+  {key:'rewards', label:'Rewards', badge:true,
+   icon:'<polyline points="20 12 20 22 4 22 4 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="2" y="7" width="20" height="5" fill="none" stroke="currentColor" stroke-width="2"/><line x1="12" y1="22" x2="12" y2="7" stroke="currentColor" stroke-width="2"/><path d="M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z" fill="none" stroke="currentColor" stroke-width="2"/>'},
+  {key:'profile', label:'Profile',
+   icon:'<path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="2"/>'},
+]
+
+/* ── State ── */
+let activeTab = 'POPULAR'
+let activeNav = 'home'
+let heroIdx   = 0
+
+/* ── Render helpers ── */
+function svg(inner, size=22){
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">${inner}</svg>`
+}
+
+function renderTabs(){
+  const el = document.getElementById('cattabs')
+  el.innerHTML = TABS.map(t =>
+    `<button class="ctab${t===activeTab?' active':''}" onclick="setTab('${t}')">${t}</button>`
+  ).join('')
+}
+
+function renderHero(){
+  const track = document.getElementById('hero-track')
+  track.innerHTML = HERO.map((s,i) => `
+    <div class="hero-slide" data-i="${i}">
+      <div class="hs-bg" style="background:${s.bg}"></div>
+      <div class="hs-fg"></div>
+      <div class="hs-content">
+        <div class="hs-badge" style="background:${s.badgeColor}">${s.badge}</div>
+        <div class="hs-title">${s.title}</div>
+        <div class="hs-tags">${s.tags.map(t=>`<span class="hs-tag">${t}</span>`).join('')}</div>
+        <div class="hs-btns">
+          <button class="btn-play">
+            <svg width="10" height="10" viewBox="0 0 12 12" fill="#fff"><path d="M3 2l8 4-8 4V2z"/></svg>
+            Play
+          </button>
+          <button class="btn-add">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add
+          </button>
+        </div>
+      </div>
+    </div>
+  `).join('')
+
+  renderDots()
+
+  // IntersectionObserver for dot sync
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if(e.isIntersecting){
+        heroIdx = +e.target.dataset.i
+        renderDots()
+      }
+    })
+  },{root:track, threshold:.6})
+  track.querySelectorAll('.hero-slide').forEach(el=>io.observe(el))
+}
+
+function renderDots(){
+  const el = document.getElementById('hero-dots')
+  el.innerHTML = HERO.map((_,i)=>
+    `<button class="dot${i===heroIdx?' active':''}" onclick="scrollHeroTo(${i})"></button>`
+  ).join('')
+}
+
+function scrollHeroTo(i){
+  const track = document.getElementById('hero-track')
+  track.children[i]?.scrollIntoView({behavior:'smooth',inline:'start',block:'nearest'})
+}
+
+function makeCard(item){
+  return `
+    <div class="card">
+      ${item.date ? `<div class="card-date">${item.date}</div>` : ''}
+      <div class="card-poster">
+        <div class="card-poster-bg" style="background:${item.bg}"></div>
+        <div class="card-overlay"></div>
+        ${item.locked ? `
+          <div class="card-lock">
+            <div class="lock-circle">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFD060" stroke-width="2.2" stroke-linecap="round">
+                <rect x="3" y="11" width="18" height="11" rx="2"/>
+                <path d="M7 11V7a5 5 0 0110 0v4"/>
+              </svg>
+            </div>
+          </div>
+          <div class="vip-badge">VIP</div>
+        ` : ''}
+        ${item.views && !item.locked ? `
+          <div class="card-views">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="#aaa"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+            ${item.views}
+          </div>
+        ` : ''}
+      </div>
+      <div class="card-title">${item.title}</div>
+    </div>
+  `
+}
+
+function renderRows(){
+  document.getElementById('row-allToolate').innerHTML = ALL_TOO_LATE.map(makeCard).join('')+'<div style="flex-shrink:0;width:6px"></div>'
+  document.getElementById('row-original').innerHTML   = ORIGINALS.map(makeCard).join('')+'<div style="flex-shrink:0;width:6px"></div>'
+  document.getElementById('row-coming').innerHTML     = COMING.map(makeCard).join('')+'<div style="flex-shrink:0;width:6px"></div>'
+}
+
+function renderTabBar(){
+  const el = document.getElementById('tabbar')
+  el.innerHTML = NAV.map(n=>`
+    <button class="tabitem${n.key===activeNav?' active':''}" onclick="setNav('${n.key}')">
+      ${n.badge?`<div class="tab-badge"></div>`:''}
+      ${svg(n.icon,22)}
+      <span>${n.label}</span>
+    </button>
+  `).join('')
+}
+
+/* ── Actions ── */
+function setTab(t){ activeTab=t; renderTabs() }
+function setNav(k){ activeNav=k; renderTabBar() }
+
+/* ── Boot ── */
+renderTabs()
+renderHero()
+renderRows()
+renderTabBar()
+</script>
+</body>
+</html>
